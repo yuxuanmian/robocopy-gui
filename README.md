@@ -1,6 +1,6 @@
 # Robocopy GUI
 
-Robocopy GUI 是一个 Windows 文件夹复制工具，使用 C#、.NET 10 和 WPF 构建。实际复制由 Windows 自带的 `robocopy.exe` 执行。程序按需启动，关闭窗口后退出。
+Robocopy GUI 是一个 Windows 文件和文件夹复制工具，使用 C#、.NET 10 和 WPF 构建。实际复制由 Windows 自带的 `robocopy.exe` 执行。程序按需启动，关闭窗口后退出。
 
 ## 功能
 
@@ -9,6 +9,7 @@ Robocopy GUI 是一个 Windows 文件夹复制工具，使用 C#、.NET 10 和 W
 - 默认跳过同名文件。勾选「覆盖有差异的同名文件」后，由 Robocopy 按文件差异决定是否覆盖。
 - 窗口显示任务结果，可打开 Robocopy 的原始日志。
 - 支持从界面选取目录，也支持通过命令行传入路径并启动任务。
+- 支持通过 `paste` 命令复制剪贴板中选中的多个文件和文件夹。
 
 ## 构建和运行
 
@@ -25,6 +26,12 @@ dotnet build -c Release
 
 ```powershell
 & '.\bin\Release\net10.0-windows\RobocopyGui.exe' copy --source 'D:\CopyTest\source' --destination 'D:\CopyTest\destination'
+```
+
+在资源管理器中选中文件或文件夹并按 `Ctrl+C`，再用以下命令粘贴到已存在的目标目录。选中的文件夹会以原名称出现在目标目录中。同名文件夹合并，同名文件默认跳过。剪切的项目请使用系统粘贴移动。
+
+```powershell
+& '.\bin\Release\net10.0-windows\RobocopyGui.exe' paste --destination 'D:\CopyTest\destination'
 ```
 
 ## 发布

@@ -1,3 +1,5 @@
+using System.IO;
+using System.Runtime.InteropServices;
 using System.Windows;
 
 namespace RobocopyGui;
@@ -8,26 +10,63 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
-        (string? Source, string? Destination) paths = e.Args switch
+        try
         {
-            [] => (null, null),
-            ["copy", "--source", var source, "--destination", var destination] => (source, destination),
-            ["copy", "--destination", var destination, "--source", var source] => (source, destination),
-            _ => (null, null),
-        };
-
-        if (e.Args.Length != 0 && paths.Source is null)
+            MainWindow = e.Args switch
+            {
+                [] => new MainWindow(null, null),
+                ["copy", "--source", var source, "--destination", var destination] => new MainWindow(source, destination),
+                ["copy", "--destination", var destination, "--source", var source] => new MainWindow(source, destination),
+                ["paste", "--destination", var destination] => new MainWindow(null, destination, ReadClipboardPaths()),
+                _ => throw new ArgumentException(
+                    "用法：RobocopyGui.exe copy --source <源目录> --destination <目标目录>\n"
+                    + "或 RobocopyGui.exe paste --destination <目标目录>"),
+            };
+        }
+        catch (ArgumentException error)
         {
-            MessageBox.Show(
-                "用法：RobocopyGui.exe copy --source <源目录> --destination <目标目录>",
-                "Robocopy GUI",
-                MessageBoxButton.OK,
-                MessageBoxImage.Information);
+            MessageBox.Show(error.Message, "Robocopy GUI", MessageBoxButton.OK, MessageBoxImage.Information);
             Shutdown(2);
             return;
         }
 
-        MainWindow = new MainWindow(paths.Source, paths.Destination);
         MainWindow.Show();
+    }
+
+    private static string[] ReadClipboardPaths()
+    {
+        const string preferredDropEffect = "Preferred DropEffect";
+        const uint dropEffectMove = 2;
+
+        try
+        {
+            if (Clipboard.GetDataObject() is not ITypedDataObject clipboard
+                || !clipboard.TryGetData<string[]>(DataFormats.FileDrop, autoConvert: false, out var paths)
+                || paths.Length == 0)
+            {
+                throw new ArgumentException("剪贴板中没有可复制的文件或文件夹。请在资源管理器中选中项目并按 Ctrl+C。");
+            }
+
+            if (clipboard.GetDataPresent(preferredDropEffect, autoConvert: false))
+            {
+                if (!clipboard.TryGetData<MemoryStream>(preferredDropEffect, autoConvert: false, out var effect)
+                    || effect.Length < sizeof(uint))
+                {
+                    throw new ArgumentException("无法识别剪贴板中的文件操作。请重新按 Ctrl+C 后再试。");
+                }
+
+                using var reader = new BinaryReader(effect);
+                if (reader.ReadUInt32() == dropEffectMove)
+                {
+                    throw new ArgumentException("剪贴板中的项目已剪切。请使用系统粘贴完成移动。");
+                }
+            }
+
+            return paths;
+        }
+        catch (ExternalException error)
+        {
+            throw new ArgumentException("无法读取剪贴板，请稍后再试。", error);
+        }
     }
 }

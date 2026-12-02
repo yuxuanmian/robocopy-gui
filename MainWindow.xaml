@@ -28,8 +28,9 @@
         </Grid.RowDefinitions>
 
         <StackPanel Margin="0,0,0,18">
-            <TextBlock Text="复制文件夹" FontSize="25" FontWeight="SemiBold" />
-            <TextBlock Text="将源目录中的内容复制到目标目录。" Margin="0,4,0,0" Foreground="#4B5B70" />
+            <TextBlock x:Name="HeadingText" Text="复制文件夹" FontSize="25" FontWeight="SemiBold" />
+            <TextBlock x:Name="DescriptionText" Text="将源目录中的内容复制到目标目录。"
+                       Margin="0,4,0,0" Foreground="#4B5B70" />
         </StackPanel>
 
         <Grid Grid.Row="1">
@@ -45,7 +46,8 @@
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
-            <Label Content="源目录" Target="{Binding ElementName=SourceBox}" VerticalAlignment="Center" Padding="0" />
+            <Label x:Name="SourceLabel" Content="源目录" Target="{Binding ElementName=SourceBox}"
+                   VerticalAlignment="Center" Padding="0" />
             <TextBox x:Name="SourceBox" Grid.Column="1" MinHeight="32" />
             <Button x:Name="SourceBrowseButton" Grid.Column="2" Margin="8,0,0,0"
                     Content="浏览…" Click="OnBrowseSource" AutomationProperties.Name="浏览源目录" />

@@ -10,16 +10,28 @@ namespace RobocopyGui;
 public partial class MainWindow : Window
 {
     private readonly bool _startAutomatically;
+    private readonly string[]? _clipboardPaths;
     private CancellationTokenSource? _copyCancellation;
     private bool _closeWhenStopped;
     private string? _logPath;
 
-    public MainWindow(string? source, string? destination)
+    public MainWindow(string? source, string? destination, string[]? clipboardPaths = null)
     {
         InitializeComponent();
         SourceBox.Text = source ?? string.Empty;
         DestinationBox.Text = destination ?? string.Empty;
-        _startAutomatically = source is not null;
+        _startAutomatically = source is not null || clipboardPaths is not null;
+        _clipboardPaths = clipboardPaths;
+
+        if (clipboardPaths is not null)
+        {
+            HeadingText.Text = "粘贴文件和文件夹";
+            DescriptionText.Text = "将剪贴板中的文件和文件夹复制到目标目录。";
+            SourceLabel.Content = "剪贴板";
+            SourceBox.Text = clipboardPaths.Length == 1 ? clipboardPaths[0] : $"已选中 {clipboardPaths.Length} 个项目";
+            SourceBox.IsReadOnly = true;
+            SourceBrowseButton.Visibility = Visibility.Collapsed;
+        }
     }
 
     private async void OnWindowLoaded(object sender, RoutedEventArgs e)
@@ -76,8 +88,9 @@ public partial class MainWindow : Window
 
         try
         {
-            var result = await Task.Run(
-                () => RobocopyRunner.CopyAsync(source, destination, overwrite, cancellation.Token));
+            var result = await Task.Run(() => _clipboardPaths is null
+                ? RobocopyRunner.CopyAsync(source, destination, overwrite, cancellation.Token)
+                : RobocopyRunner.PasteAsync(_clipboardPaths, destination, overwrite, cancellation.Token));
 
             _logPath = result.LogPath;
             OpenLogButton.IsEnabled = _logPath is not null;
