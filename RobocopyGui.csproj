@@ -9,5 +9,8 @@
   </PropertyGroup>
   <ItemGroup>
     <Resource Include="Assets\RobocopyGui.ico" />
+    <Content Include="Native\bin\RobocopyGui.Explorer.dll" Link="RobocopyGui.Explorer.dll"
+             Condition="Exists('Native\bin\RobocopyGui.Explorer.dll')"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

@@ -1,0 +1,49 @@
+<Window x:Class="RobocopyGui.CopyWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Robocopy GUI · 复制任务" Icon="Assets/RobocopyGui.ico"
+        Width="670" Height="435" MinWidth="480" MinHeight="340"
+        WindowStartupLocation="CenterScreen" Loaded="OnLoaded">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="72" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Label Content="来源" Target="{Binding ElementName=SourceBox}" VerticalAlignment="Center" />
+            <TextBox x:Name="SourceBox" Grid.Column="1" IsReadOnly="True"
+                     ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" VerticalContentAlignment="Center" />
+            <Label Grid.Row="1" Content="目标目录" Target="{Binding ElementName=DestinationBox}"
+                   VerticalAlignment="Center" Margin="0,6,0,0" />
+            <TextBox x:Name="DestinationBox" Grid.Row="1" Grid.Column="1" IsReadOnly="True" Margin="0,6,0,0"
+                     ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" VerticalContentAlignment="Center" />
+        </Grid>
+
+        <StackPanel Grid.Row="1" Margin="0,12,0,10">
+            <TextBlock x:Name="StatusText" Text="正在准备复制…" TextWrapping="Wrap" />
+            <ProgressBar x:Name="CopyProgress" IsIndeterminate="True" Height="12" Margin="0,6,0,0"
+                         AutomationProperties.Name="复制任务正在运行" />
+            <TextBlock x:Name="ElapsedText" Text="耗时 0.0 秒" Margin="0,6,0,0" />
+            <TextBlock x:Name="StatisticsText" TextWrapping="Wrap" Margin="0,3,0,0" Visibility="Collapsed" />
+        </StackPanel>
+
+        <TextBox x:Name="LogBox" Grid.Row="2" IsReadOnly="True" FontFamily="Consolas, Microsoft YaHei UI"
+                 TextWrapping="NoWrap" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                 AutomationProperties.Name="任务日志" />
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+            <Button x:Name="OpenLogButton" Content="打开日志" Click="OnOpenLog" IsEnabled="False" Padding="12,3" />
+            <Button x:Name="CancelButton" Content="取消" Click="OnCancel" Padding="12,3" Margin="8,0,0,0" />
+            <Button x:Name="CloseButton" Content="关闭" Click="OnClose" IsEnabled="False" Padding="12,3" Margin="8,0,0,0" />
+        </StackPanel>
+    </Grid>
+</Window>

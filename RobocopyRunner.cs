@@ -149,9 +149,13 @@ internal static class RobocopyRunner
             }
         }
 
-        return File.Exists(logPath)
-            ? new CopyResult(exitCode, logPath, await File.ReadAllTextAsync(logPath, Encoding.Unicode))
-            : new CopyResult(exitCode, null, "Robocopy 未生成日志。");
+        if (!File.Exists(logPath))
+        {
+            return new CopyResult(exitCode, null, "Robocopy 未生成日志。", null);
+        }
+
+        var log = await File.ReadAllTextAsync(logPath, Encoding.Unicode);
+        return new CopyResult(exitCode, logPath, log, CopyStatistics.FromLog(log));
     }
 
     private static async Task<int?> RunRobocopyAsync(
@@ -187,7 +191,7 @@ internal static class RobocopyRunner
         foreach (var argument in new[]
                  {
                      "/MT:8", "/R:1", "/W:1", "/XJ", "/SL",
-                     "/NFL", "/NDL", "/NP", $"{logSwitch}:{logPath}",
+                     "/NFL", "/NDL", "/NP", "/BYTES", $"{logSwitch}:{logPath}",
                  })
         {
             startInfo.ArgumentList.Add(argument);
@@ -227,4 +231,4 @@ internal static class RobocopyRunner
     }
 }
 
-internal sealed record CopyResult(int? ExitCode, string? LogPath, string Log);
+internal sealed record CopyResult(int? ExitCode, string? LogPath, string Log, CopyStatistics? Statistics);

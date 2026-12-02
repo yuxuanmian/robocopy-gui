@@ -25,17 +25,18 @@ public partial class App : Application
         {
             MainWindow = e.Args switch
             {
-                [] => new MainWindow(null, null),
-                ["copy", "--source", var source, "--destination", var destination] => new MainWindow(source, destination),
-                ["copy", "--destination", var destination, "--source", var source] => new MainWindow(source, destination),
-                ["paste", "--destination", var destination] => new MainWindow(null, destination, ReadClipboardPaths()),
+                [] => new MainWindow(),
+                ["copy", "--source", var source, "--destination", var destination] => new CopyWindow(source, destination, false),
+                ["copy", "--destination", var destination, "--source", var source] => new CopyWindow(source, destination, false),
+                ["paste", "--destination", var destination] => new CopyWindow(null, destination, false, ReadClipboardPaths()),
+                ["shell-paste", "--request", var requestPath] => OpenShellCopy(requestPath),
                 _ => throw new ArgumentException(
                     "用法：RobocopyGui.exe copy --source <源目录> --destination <目标目录>\n"
                     + "或 RobocopyGui.exe paste --destination <目标目录>\n"
                     + "用 register-menu 注册右键菜单，用 unregister-menu 移除。"),
             };
         }
-        catch (ArgumentException error)
+        catch (Exception error) when (error is ArgumentException or IOException or UnauthorizedAccessException)
         {
             MessageBox.Show(error.Message, "Robocopy GUI", MessageBoxButton.OK, MessageBoxImage.Information);
             Shutdown(2);
@@ -43,6 +44,12 @@ public partial class App : Application
         }
 
         MainWindow.Show();
+    }
+
+    private static CopyWindow OpenShellCopy(string requestPath)
+    {
+        var (destination, paths) = ExplorerPasteShortcut.ReadRequest(requestPath);
+        return new CopyWindow(null, destination, false, paths);
     }
 
     private void RunMenuCommand(Action command)
@@ -86,7 +93,7 @@ public partial class App : Application
                 }
 
                 using var reader = new BinaryReader(effect);
-                if (reader.ReadUInt32() == dropEffectMove)
+                if ((reader.ReadUInt32() & dropEffectMove) != 0)
                 {
                     throw new ArgumentException("剪贴板中的项目已剪切。请使用系统粘贴完成移动。");
                 }
