@@ -10,6 +10,7 @@ Robocopy GUI 是一个 Windows 文件和文件夹复制工具，使用 C#、.NET
 - 窗口显示任务结果，可打开 Robocopy 的原始日志。
 - 支持从界面选取目录，也支持通过命令行传入路径并启动任务。
 - 支持通过 `paste` 命令复制剪贴板中选中的多个文件和文件夹。
+- 支持在资源管理器的文件夹空白处通过经典右键菜单粘贴。
 
 ## 构建和运行
 
@@ -32,6 +33,22 @@ dotnet build -c Release
 
 ```powershell
 & '.\bin\Release\net10.0-windows\RobocopyGui.exe' paste --destination 'D:\CopyTest\destination'
+```
+
+## 资源管理器右键菜单
+
+把程序放到希望长期使用的位置，再运行以下命令。注册只对当前 Windows 用户生效，无需管理员权限。
+
+```powershell
+& '.\bin\Release\net10.0-windows\RobocopyGui.exe' register-menu
+```
+
+在资源管理器选中源文件或文件夹并按 `Ctrl+C`，然后打开目标文件夹，在空白处右键。在 Windows 11 默认菜单中，从「显示更多选项」选择「用 Robocopy 粘贴」。
+
+如果移动了程序，从新位置再次运行 `register-menu` 即可更新菜单。用以下命令移除菜单项。
+
+```powershell
+& '.\bin\Release\net10.0-windows\RobocopyGui.exe' unregister-menu
 ```
 
 ## 发布

@@ -1,5 +1,6 @@
 using System.IO;
 using System.Runtime.InteropServices;
+using System.Security;
 using System.Windows;
 
 namespace RobocopyGui;
@@ -9,6 +10,16 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+
+        switch (e.Args)
+        {
+            case ["register-menu"]:
+                RunMenuCommand(ExplorerContextMenu.Register);
+                return;
+            case ["unregister-menu"]:
+                RunMenuCommand(ExplorerContextMenu.Unregister);
+                return;
+        }
 
         try
         {
@@ -20,7 +31,8 @@ public partial class App : Application
                 ["paste", "--destination", var destination] => new MainWindow(null, destination, ReadClipboardPaths()),
                 _ => throw new ArgumentException(
                     "用法：RobocopyGui.exe copy --source <源目录> --destination <目标目录>\n"
-                    + "或 RobocopyGui.exe paste --destination <目标目录>"),
+                    + "或 RobocopyGui.exe paste --destination <目标目录>\n"
+                    + "用 register-menu 注册右键菜单，用 unregister-menu 移除。"),
             };
         }
         catch (ArgumentException error)
@@ -31,6 +43,24 @@ public partial class App : Application
         }
 
         MainWindow.Show();
+    }
+
+    private void RunMenuCommand(Action command)
+    {
+        var exitCode = 0;
+        try
+        {
+            command();
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or SecurityException
+                                          or InvalidOperationException)
+        {
+            MessageBox.Show($"无法更新资源管理器菜单：{error.Message}", "Robocopy GUI",
+                MessageBoxButton.OK, MessageBoxImage.Error);
+            exitCode = 1;
+        }
+
+        Shutdown(exitCode);
     }
 
     private static string[] ReadClipboardPaths()
